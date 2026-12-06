@@ -210,14 +210,223 @@ def calc_combustivel():
     return litros, sem_reserva, reserva, total, custo_km
 
 def calc_custos_previstos(custo_combustivel):
+    entrevistadores_val = float(st.session_state.entrevistadores)
+    entrevistas_totais_val = int(st.session_state.entrevistas_totais)
+    supervisor_custo_val = float(st.session_state.supervisor_custo)
+    encarregados_val = float(st.session_state.encarregados)
+    coordenadores_val = float(st.session_state.coordenadores)
+    almoco_unit_val = float(st.session_state.almoco_unit)
+    almoco_dias_val = int(st.session_state.almoco_dias)
+    locacao_unit_val = float(st.session_state.locacao_unit)
+    locacao_dias_val = int(st.session_state.locacao_dias)
+    hospedagem_val = float(st.session_state.hospedagem)
+    impressao_val = float(st.session_state.impressao)
+    internet_unit_val = float(st.session_state.internet_unit)
+    internet_dias_val = int(st.session_state.internet_dias)
+
     itens = [
-        {"Descrição": "Entrevistadores", "Valor Unitário (R$)": float(st.session_state.entrevistadores), "Qtd / Entrevistas": int(st.session_state.entrevistas_totais), "Valor Total (R$)": float(st.session_state.entrevistadores) * int(st.session_state.entrevistas_totais)},
-        {"Descrição": "Supervisor de campo", "Valor Unitário (R$)": None, "Qtd / Entrevistas": None, "Valor Total (R$)": float(st.session_state.supervisor_custo)},
-        {"Descrição": "Encarregado de equipe", "Valor Unitário (R$)": float(st.session_state.encarregados), "Qtd / Entrevistas": int(st.session_state.entrevistas_totais), "Valor Total (R$)": float(st.session_state.encarregados) * int(st.session_state.entrevistas_totais)},
-        {"Descrição": "Coordenador de campo", "Valor Unitário (R$)": float(st.session_state.coordenadores), "Qtd / Entrevistas": int(st.session_state.entrevistas_totais), "Valor Total (R$)": float(st.session_state.coordenadores) * int(st.session_state.entrevistas_totais)},
-        {"Descrição": "Almoço", "Valor Unitário (R$)": float(st.session_state.almoco_unit), "Qtd / Entrevistas": int(st.session_state.almoco_dias), "Valor Total (R$)": float(st.session_state.almoco_unit) * int(st.session_state.almoco_dias)},
-        {"Descrição": "Locação de veículo/dia", "Valor Unitário (R$)": float(st.session_state.locacao_unit), "Qtd / Entrevistas": int(st.session_state.locacao_dias), "Valor Total (R$)": float(st.session_state.locacao_unit) * int(st.session_state.locacao_dias)},
-        {"Descrição": "Combustível", "Valor Unitário (R$)": None, "Qtd / Entrevistas": None, "Valor Total (R$)": custo_combustivel},
-        {"Descrição": "Hospedagem", "Valor Unitário (R$)": None, "Qtd / Entrevistas": None, "Valor Total (R$)": float(st.session_state.hospedagem)},
-        {"Descrição": "Impressão e encadernação", "Valor Unitário (R$)": None, "Qtd / Entrevistas": None, "Valor Total (R$)": float(st.session_state.impressao)},
-        {"Descrição": "Internet/créditos", "Valor Unitário (R$)": float(st.session_state.internet_unit), "Qtd / Entrevistas": int(st.session_state.internet_dias), "Valor Total (R$)": float(st.session_state.internet_unit) * int(st.session_state
+        {
+            "Descrição": "Entrevistadores",
+            "Valor Unitário (R$)": entrevistadores_val,
+            "Qtd / Entrevistas": entrevistas_totais_val,
+            "Valor Total (R$)": entrevistadores_val * entrevistas_totais_val
+        },
+        {
+            "Descrição": "Supervisor de campo",
+            "Valor Unitário (R$)": None,
+            "Qtd / Entrevistas": None,
+            "Valor Total (R$)": supervisor_custo_val
+        },
+        {
+            "Descrição": "Encarregado de equipe",
+            "Valor Unitário (R$)": encarregados_val,
+            "Qtd / Entrevistas": entrevistas_totais_val,
+            "Valor Total (R$)": encarregados_val * entrevistas_totais_val
+        },
+        {
+            "Descrição": "Coordenador de campo",
+            "Valor Unitário (R$)": coordenadores_val,
+            "Qtd / Entrevistas": entrevistas_totais_val,
+            "Valor Total (R$)": coordenadores_val * entrevistas_totais_val
+        },
+        {
+            "Descrição": "Almoço",
+            "Valor Unitário (R$)": almoco_unit_val,
+            "Qtd / Entrevistas": almoco_dias_val,
+            "Valor Total (R$)": almoco_unit_val * almoco_dias_val
+        },
+        {
+            "Descrição": "Locação de veículo/dia",
+            "Valor Unitário (R$)": locacao_unit_val,
+            "Qtd / Entrevistas": locacao_dias_val,
+            "Valor Total (R$)": locacao_unit_val * locacao_dias_val
+        },
+        {
+            "Descrição": "Combustível",
+            "Valor Unitário (R$)": None,
+            "Qtd / Entrevistas": None,
+            "Valor Total (R$)": custo_combustivel
+        },
+        {
+            "Descrição": "Hospedagem",
+            "Valor Unitário (R$)": None,
+            "Qtd / Entrevistas": None,
+            "Valor Total (R$)": hospedagem_val
+        },
+        {
+            "Descrição": "Impressão e encadernação",
+            "Valor Unitário (R$)": None,
+            "Qtd / Entrevistas": None,
+            "Valor Total (R$)": impressao_val
+        },
+        {
+            "Descrição": "Internet/créditos",
+            "Valor Unitário (R$)": internet_unit_val,
+            "Qtd / Entrevistas": internet_dias_val,
+            "Valor Total (R$)": internet_unit_val * internet_dias_val
+        }
+    ]
+    df = pd.DataFrame(itens)
+    total = float(df["Valor Total (R$)"].sum())
+    return df, total
+
+# Cálculos atualizados
+_, _, _, custo_comb_atual, _ = calc_combustivel()
+df_custos_atual, total_execucao_atual = calc_custos_previstos(custo_comb_atual)
+
+if pagina == "3. Cálculo do Combustível":
+    st.header("⛽ Cálculo do Combustível")
+    col1, col2 = st.columns(2)
+    with col1:
+        st.number_input("Quilometragem total prevista (km)", key="km_total", step=100.0)
+        st.number_input("Consumo médio do veículo (km/litro)", key="consumo_medio", step=0.5)
+    with col2:
+        st.number_input("Preço da gasolina (R$/litro)", key="preco_gasolina", step=0.10)
+        st.number_input("Reserva de segurança (%)", key="reserva_pct", step=1.0)
+
+    litros, sem_reserva, reserva, total, custo_km = calc_combustivel()
+    st.markdown("---")
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("Litros necessários", "{:,.2f} L".format(litros).replace(".", ","))
+    c2.metric("Custo sem reserva", formata_reais(sem_reserva))
+    c3.metric("Valor da reserva", formata_reais(reserva))
+    c4.metric("Custo total estimado", formata_reais(total))
+    c5.metric("Custo médio por km", formata_reais(custo_km))
+
+elif pagina == "4. Carga Horária e Dias":
+    st.header("⏱️ Previsão de Carga Horária e Dias de Execução")
+    col1, col2 = st.columns(2)
+    with col1:
+        st.number_input("Quantidade de entrevistadores", key="qtd_entrevistadores_dia", step=1)
+        st.number_input("Quantidade total de entrevistas no dia", key="entrevistas_dia", step=10)
+        st.number_input("Tempo médio por entrevista (minutos)", key="tempo_minutos", step=1)
+    with col2:
+        st.number_input("Horas úteis disponíveis por entrevistador", key="horas_util_dia", step=0.5)
+        st.number_input("Quantidade de entrevistas desejadas", key="entrevistas_totais", step=50)
+
+    qtd_entrev = int(st.session_state.qtd_entrevistadores_dia)
+    entrev_dia = int(st.session_state.entrevistas_dia)
+    tempo_min = int(st.session_state.tempo_minutos)
+    horas_util = float(st.session_state.horas_util_dia)
+    entrev_totais = int(st.session_state.entrevistas_totais)
+
+    tempo_total = (entrev_dia * tempo_min) / 60.0
+    horas_entrevistador = tempo_total / qtd_entrev if qtd_entrev > 0 else 0.0
+    entrev_entrevistador = entrev_dia / qtd_entrev if qtd_entrev > 0 else 0.0
+    capacidade_diaria = (qtd_entrev * horas_util * 60.0) / tempo_min if tempo_min > 0 else 0.0
+    horas_excedentes = max(0.0, horas_entrevistador - horas_util)
+    dias_necessarios = entrev_totais / capacidade_diaria if capacidade_diaria > 0 else 0.0
+
+    st.markdown("---")
+    r1, r2, r3 = st.columns(3)
+    r1.metric("Tempo total da equipe", "{:.2f} hrs-equipe".format(tempo_total).replace(".", ","))
+    r2.metric("Horas por entrevistador", "{:.2f} hrs".format(horas_entrevistador).replace(".", ","))
+    r3.metric("Entrevistas por entrevistador", "{:.1f}".format(entrev_entrevistador).replace(".", ","))
+
+    r4, r5, r6 = st.columns(3)
+    r4.metric("Capacidade diária da equipe", "{:.0f} entrevistas".format(capacidade_diaria))
+    r5.metric("Horas excedentes", "{:.2f} hrs".format(horas_excedentes).replace(".", ","))
+    r6.metric("Dias necessários para a meta", "{:.2f} dias".format(dias_necessarios).replace(".", ","))
+
+elif pagina == "2. Custos Previstos":
+    st.header("📋 Custos Previstos")
+    col1, col2 = st.columns(2)
+    with col1:
+        st.number_input("Entrevistadores — Valor unitário (R$)", key="entrevistadores")
+        st.number_input("Supervisor de campo (R$)", key="supervisor_custo")
+        st.number_input("Encarregado de equipe — Valor unitário (R$)", key="encarregados")
+        st.number_input("Coordenador de campo — Valor unitário (R$)", key="coordenadores")
+        st.number_input("Almoço — Valor unitário (R$)", key="almoco_unit")
+        st.number_input("Almoço — Dias/Qtd", key="almoco_dias")
+    with col2:
+        st.number_input("Locação de veículo/dia (R$)", key="locacao_unit")
+        st.number_input("Locação de veículo — Dias", key="locacao_dias")
+        st.number_input("Hospedagem (R$)", key="hospedagem")
+        st.number_input("Impressão e encadernação (R$)", key="impressao")
+        st.number_input("Internet/créditos — Valor unitário (R$)", key="internet_unit")
+        st.number_input("Internet/créditos — Qtd", key="internet_dias")
+
+    _, _, _, custo_comb_novo, _ = calc_combustivel()
+    df_c, total_c = calc_custos_previstos(custo_comb_novo)
+    
+    df_c_exibicao = df_c.copy()
+    df_c_exibicao["Valor Unitário (R$)"] = df_c_exibicao["Valor Unitário (R$)"].apply(lambda x: formata_reais(x) if pd.notnull(x) else "-")
+    df_c_exibicao["Valor Total (R$)"] = df_c_exibicao["Valor Total (R$)"].apply(formata_reais)
+
+    st.markdown("---")
+    st.table(df_c_exibicao)
+    st.success("### TOTAL DE CUSTOS PREVISTOS: " + formata_reais(total_c))
+
+elif pagina == "5. Histórico e Impressão":
+    st.header("💾 Histórico de Propostas Salvas")
+    
+    if len(st.session_state.historico_propostas) == 0:
+        st.info("Nenhuma proposta foi salva até o momento. Calcule uma proposta no módulo '1. Calculadora Geral de Propostas' e clique em 'Salvar Proposta'.")
+    else:
+        titulos = [p["titulo"] for p in st.session_state.historico_propostas]
+        proposta_sel = st.selectbox("Selecione a proposta salva para visualizar ou imprimir:", titulos)
+        
+        p = next(item for item in st.session_state.historico_propostas if item["titulo"] == proposta_sel)
+        
+        st.markdown("## 📄 Relatório da Proposta: " + p['titulo'])
+        
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Custo da Execução", formata_reais(p["custo_exec"]))
+        c2.metric("Custo + Impostos", formata_reais(p["custos_mais_impostos"]))
+        c3.metric("Valor da Proposta Sugerida", formata_reais(p["proposta_sugerida"]))
+        
+        st.markdown("---")
+        st.subheader("Detalhamento Financeiro")
+        
+        df_hist = pd.DataFrame([
+            {"Indicador": "Custo (c/ impostos)", "Valor (R$)": formata_reais(p["custos_mais_impostos"])},
+            {"Indicador": "Limite Mínimo", "Valor (R$)": formata_reais(p["limite_minimo"])},
+            {"Indicador": "LÍQUIDO PARCIAL", "Valor (R$)": formata_reais(p["liquido_parcial"])},
+            {"Indicador": "VALOR BRUNA (Retenção)", "Valor (R$)": formata_reais(p["valor_bruna"])},
+            {"Indicador": "LUCRO FINAL", "Valor (R$)": formata_reais(p["lucro_final"])}
+        ])
+        st.table(df_hist)
+        
+        st.markdown("---")
+        col_imp, col_csv, col_del = st.columns(3)
+        
+        with col_imp:
+            if st.button("🖨️ Imprimir Proposta (PDF)"):
+                JS_PRINT = """
+                    <script>
+                        window.parent.print();
+                    </script>
+                """
+                components.html(JS_PRINT, height=0, width=0)
+        
+        with col_csv:
+            csv_data = df_hist.to_csv(index=False).encode('utf-8')
+            st.download_button(
+                label="📥 Baixar em CSV/Excel",
+                data=csv_data,
+                file_name=p['titulo'].lower().replace(' ', '_') + ".csv",
+                mime="text/csv"
+            )
+            
+        with col_del:
+            if st.button("🗑️ Excluir esta proposta"):
