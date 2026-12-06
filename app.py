@@ -9,7 +9,7 @@ st.set_page_config(
     layout="wide"
 )
 
-# 2. Estilização CSS personalizada (Azul, Laranja e Branco com alto contraste e correção de cores de fonte)
+# 2. Estilização CSS personalizada (Azul, Laranja e Branco com alto contraste)
 st.markdown("""
     <style>
     /* Fundo da aplicação e da barra lateral */
@@ -48,7 +48,7 @@ st.markdown("""
         font-weight: 700 !important;
     }
 
-    /* RÓTULOS E ETIQUETAS (CORREÇÃO DE VISIBILIDADE DOS TEXTOS DOS INPUTS) */
+    /* RÓTULOS E ETIQUETAS (VISIBILIDADE DOS TEXTOS DOS INPUTS) */
     label, [data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] p, label p, span {
         color: #0F172A !important;
         font-weight: 600 !important;
@@ -101,7 +101,3 @@ st.markdown("""
         border-left: 5px solid #F97316;
         padding: 12px;
         border-radius: 8px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-    [data-testid="stMetricLabel"] {
-        color: #475569
