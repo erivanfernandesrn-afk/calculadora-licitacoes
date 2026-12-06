@@ -9,20 +9,20 @@ st.set_page_config(
     layout="wide"
 )
 
-# 2. Estilização CSS personalizada (Azul, Laranja e Branco)
+# 2. Estilização CSS personalizada (Azul, Laranja e Branco com alto contraste)
 st.markdown("""
     <style>
     /* Fundo da aplicação e da barra lateral */
     .stApp {
         background-color: #FFFFFF;
-        color: #1E293B;
+        color: #0F172A;
     }
     [data-testid="stSidebar"] {
         background-color: #F8FAFC;
         border-right: 2px solid #E2E8F0;
     }
     
-    /* Títulos e Cabeçalhos (Azul Corporativo) */
+    /* Títulos e Cabeçalhos */
     h1, h2, h3, .stSidebar h1, .stSidebar h2, .stSidebar h3 {
         color: #0F172A !important;
         font-weight: 700;
@@ -33,19 +33,40 @@ st.markdown("""
         color: #1E40AF !important;
     }
 
-    /* BARRA LATERAL (MENU RADIO) COM TEXTO ESCURO E VISÍVEL */
+    /* BARRA LATERAL (MENU RADIO) */
     [data-testid="stSidebar"] div[data-testid="stRadio"] label {
-        color: #1E293B !important;
+        color: #0F172A !important;
         font-weight: 500 !important;
     }
     [data-testid="stSidebar"] div[data-testid="stRadio"] label p {
-        color: #1E293B !important;
+        color: #0F172A !important;
         font-weight: 500 !important;
         font-size: 1rem !important;
     }
     [data-testid="stSidebar"] div[data-testid="stRadio"] > label {
         color: #0F172A !important;
         font-weight: 700 !important;
+    }
+
+    /* CORREÇÃO DAS ETIQUETAS DOS INPUTS (TEXTO ACIMA DOS CAMPOS) */
+    label, [data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] p, label p {
+        color: #0F172A !important;
+        font-weight: 600 !important;
+        font-size: 0.95rem !important;
+    }
+
+    /* CAIXAS DE ENTRADA (NÚMEROS E TEXTOS) */
+    div[data-baseweb="input"] input, div[data-baseweb="input"] {
+        color: #FFFFFF !important;
+        background-color: #1E293B !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+        border-radius: 6px !important;
+    }
+
+    /* BOTÕES DE INCREMENTO E DECREMENTO (+ e -) */
+    button[aria-label="Decrease value"], button[aria-label="Increase value"] {
+        color: #FFFFFF !important;
+        background-color: #334155 !important;
     }
 
     /* Botões principais (Laranja com efeito Hover) */
@@ -302,119 +323,4 @@ elif pagina == "5. Histórico e Impressão":
         
         p = next(item for item in st.session_state.historico_propostas if item["titulo"] == proposta_sel)
         
-        st.markdown(f"## 📄 Relatório da Proposta: {p['titulo']}")
-        
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Custo da Execução", formata_reais(p["custo_exec"]))
-        c2.metric("Custo + Impostos", formata_reais(p["custos_mais_impostos"]))
-        c3.metric("Valor da Proposta Sugerida", formata_reais(p["proposta_sugerida"]))
-        
-        st.markdown("---")
-        st.subheader("Detalhamento Financeiro")
-        
-        df_hist = pd.DataFrame([
-            {"Indicador": "Custo (c/ impostos)", "Valor (R$)": formata_reais(p["custos_mais_impostos"])},
-            {"Indicador": "Limite Mínimo", "Valor (R$)": formata_reais(p["limite_minimo"])},
-            {"Indicador": "LÍQUIDO PARCIAL", "Valor (R$)": formata_reais(p["liquido_parcial"])},
-            {"Indicador": "VALOR BRUNA (Retenção)", "Valor (R$)": formata_reais(p["valor_bruna"])},
-            {"Indicador": "LUCRO FINAL", "Valor (R$)": formata_reais(p["lucro_final"])}
-        ])
-        st.table(df_hist)
-        
-        st.markdown("---")
-        col_imp, col_csv, col_del = st.columns(3)
-        
-        with col_imp:
-            if st.button("🖨️ Imprimir Proposta (PDF)"):
-                components.html("""
-                    <script>
-                        window.parent.print();
-                    </script>
-                """, height=0, width=0)
-        
-        with col_csv:
-            csv_data = df_hist.to_csv(index=False).encode('utf-8')
-            st.download_button(
-                label="📥 Baixar em CSV/Excel",
-                data=csv_data,
-                file_name=f"{p['titulo'].lower().replace(' ', '_')}.csv",
-                mime="text/csv"
-            )
-            
-        with col_del:
-            if st.button("🗑️ Excluir esta proposta"):
-                st.session_state.historico_propostas = [item for item in st.session_state.historico_propostas if item["titulo"] != proposta_sel]
-                st.rerun()
-
-else:
-    st.header("🎯 Calculadora Geral de Propostas")
-    col1, col2 = st.columns(2)
-    with col1:
-        st.subheader("Dados de Entrada")
-        custo_exec = st.number_input("Custos da execução (R$)", value=float(total_execucao_atual))
-        st.number_input("Alíquota efetiva estimada de tributos (%)", key="aliquota_imposto", step=0.5)
-        st.number_input("Margem mínima de lucro desejada (%)", key="margem_minima", step=5.0)
-        st.number_input("Retenção / Percentual sobre líquido parcial (%)", key="aliquota_bruna", step=0.5)
-
-    aliquota_imposto = float(st.session_state.aliquota_imposto)
-    margem_minima = float(st.session_state.margem_minima)
-    aliquota_bruna = float(st.session_state.aliquota_bruna)
-
-    custos_mais_impostos = custo_exec * (1.0 + aliquota_imposto / 100.0)
-    proposta_sugerida = custos_mais_impostos * 1.65
-    limite_minimo = custos_mais_impostos * (1.0 + margem_minima / 100.0)
-    margem_lucro = limite_minimo - custos_mais_impostos
-    liquido_parcial = margem_lucro
-    valor_bruna = liquido_parcial * (aliquota_bruna / 100.0)
-    lucro_final = liquido_parcial - valor_bruna
-
-    with col2:
-        st.subheader("Sugestão da Proposta")
-        st.write("**Custo da execução:**", formata_reais(custo_exec))
-        st.write("**Execução + impostos:**", formata_reais(custos_mais_impostos))
-        st.markdown(f"### **Valor da Proposta:** {formata_reais(proposta_sugerida)}")
-
-    st.markdown("---")
-    st.subheader("Indicadores para Preencher a Proposta")
-    i1, i2, i3, i4 = st.columns(4)
-    with i1:
-        st.caption("Custo (c/ impostos)")
-        st.subheader(formata_reais(custos_mais_impostos))
-    with i2:
-        st.caption("Limite mínimo")
-        st.subheader(formata_reais(limite_minimo))
-    with i3:
-        st.caption("Margem de lucro")
-        st.subheader(formata_reais(margem_lucro))
-    with i4:
-        st.caption("Lucro final")
-        st.subheader(formata_reais(lucro_final))
-
-    df_res = pd.DataFrame([
-        {"Indicador": "LÍQUIDO PARCIAL", "Valor (R$)": formata_reais(liquido_parcial)},
-        {"Indicador": "VALOR BRUNA", "Valor (R$)": formata_reais(valor_bruna)},
-        {"Indicador": "LUCRO", "Valor (R$)": formata_reais(lucro_final)},
-    ])
-    st.table(df_res)
-    
-    st.markdown("---")
-    st.subheader("💾 Salvar esta Proposta no Histórico")
-    col_nome, col_btn = st.columns([3, 1])
-    with col_nome:
-        nome_proposta = st.text_input("Identificação da Proposta:", value="Proposta Licitação #1")
-    with col_btn:
-        st.write(" ")
-        st.write(" ")
-        if st.button("💾 Salvar Proposta"):
-            nova_proposta = {
-                "titulo": nome_proposta,
-                "custo_exec": custo_exec,
-                "custos_mais_impostos": custos_mais_impostos,
-                "proposta_sugerida": proposta_sugerida,
-                "limite_minimo": limite_minimo,
-                "liquido_parcial": liquido_parcial,
-                "valor_bruna": valor_bruna,
-                "lucro_final": lucro_final
-            }
-            st.session_state.historico_propostas.append(nova_proposta)
-            st.success(f"Proposta '{nome_proposta}' salva com sucesso no Histórico!")
+        st.markdown(f"
