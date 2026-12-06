@@ -166,6 +166,7 @@ elif pagina == "2. Custos Previstos":
     st.success(f"### TOTAL DE CUSTOS PREVISTOS: {formata_reais(total_c)}")
 
 else:
+   else:
     st.header("🎯 Calculadora Geral de Propostas")
     col1, col2 = st.columns(2)
     with col1:
@@ -185,17 +186,25 @@ else:
 
     with col2:
         st.subheader("Sugestão da Proposta")
-        st.metric("Custo da execução", formata_reais(custo_exec))
-        st.metric("Execução + impostos", formata_reais(custos_mais_impostos))
-        st.metric("Valor da Proposta (Custos + tributos + 65%)", formata_reais(proposta_sugerida))
+        st.write("**Custo da execução:**", formata_reais(custo_exec))
+        st.write("**Execução + impostos:**", formata_reais(custos_mais_impostos))
+        st.markdown(f"### **Valor da Proposta:** {formata_reais(proposta_sugerida)}")
 
     st.markdown("---")
     st.subheader("Indicadores para Preencher a Proposta")
     i1, i2, i3, i4 = st.columns(4)
-    i1.metric("Custo (c/ impostos)", formata_reais(custos_mais_impostos))
-    i2.metric("Limite mínimo", formata_reais(limite_minimo))
-    i3.metric("Margem de lucro", formata_reais(margem_lucro))
-    i4.metric("Lucro final", formata_reais(lucro_final))
+    with i1:
+        st.caption("Custo (c/ impostos)")
+        st.subheader(formata_reais(custos_mais_impostos))
+    with i2:
+        st.caption("Limite mínimo")
+        st.subheader(formata_reais(limite_minimo))
+    with i3:
+        st.caption("Margem de lucro")
+        st.subheader(formata_reais(margem_lucro))
+    with i4:
+        st.caption("Lucro final")
+        st.subheader(formata_reais(lucro_final))
 
     # Tabela final formatada com R$ e 2 casas decimais no padrão brasileiro
     df_res = pd.DataFrame([
