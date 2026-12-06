@@ -225,66 +225,16 @@ def calc_custos_previstos(custo_combustivel):
     internet_dias_val = int(st.session_state.internet_dias)
 
     itens = [
-        {
-            "Descrição": "Entrevistadores",
-            "Valor Unitário (R$)": entrevistadores_val,
-            "Qtd / Entrevistas": entrevistas_totais_val,
-            "Valor Total (R$)": entrevistadores_val * entrevistas_totais_val
-        },
-        {
-            "Descrição": "Supervisor de campo",
-            "Valor Unitário (R$)": None,
-            "Qtd / Entrevistas": None,
-            "Valor Total (R$)": supervisor_custo_val
-        },
-        {
-            "Descrição": "Encarregado de equipe",
-            "Valor Unitário (R$)": encarregados_val,
-            "Qtd / Entrevistas": entrevistas_totais_val,
-            "Valor Total (R$)": encarregados_val * entrevistas_totais_val
-        },
-        {
-            "Descrição": "Coordenador de campo",
-            "Valor Unitário (R$)": coordenadores_val,
-            "Qtd / Entrevistas": entrevistas_totais_val,
-            "Valor Total (R$)": coordenadores_val * entrevistas_totais_val
-        },
-        {
-            "Descrição": "Almoço",
-            "Valor Unitário (R$)": almoco_unit_val,
-            "Qtd / Entrevistas": almoco_dias_val,
-            "Valor Total (R$)": almoco_unit_val * almoco_dias_val
-        },
-        {
-            "Descrição": "Locação de veículo/dia",
-            "Valor Unitário (R$)": locacao_unit_val,
-            "Qtd / Entrevistas": locacao_dias_val,
-            "Valor Total (R$)": locacao_unit_val * locacao_dias_val
-        },
-        {
-            "Descrição": "Combustível",
-            "Valor Unitário (R$)": None,
-            "Qtd / Entrevistas": None,
-            "Valor Total (R$)": custo_combustivel
-        },
-        {
-            "Descrição": "Hospedagem",
-            "Valor Unitário (R$)": None,
-            "Qtd / Entrevistas": None,
-            "Valor Total (R$)": hospedagem_val
-        },
-        {
-            "Descrição": "Impressão e encadernação",
-            "Valor Unitário (R$)": None,
-            "Qtd / Entrevistas": None,
-            "Valor Total (R$)": impressao_val
-        },
-        {
-            "Descrição": "Internet/créditos",
-            "Valor Unitário (R$)": internet_unit_val,
-            "Qtd / Entrevistas": internet_dias_val,
-            "Valor Total (R$)": internet_unit_val * internet_dias_val
-        }
+        {"Descrição": "Entrevistadores", "Valor Unitário (R$)": entrevistadores_val, "Qtd / Entrevistas": entrevistas_totais_val, "Valor Total (R$)": entrevistadores_val * entrevistas_totais_val},
+        {"Descrição": "Supervisor de campo", "Valor Unitário (R$)": None, "Qtd / Entrevistas": None, "Valor Total (R$)": supervisor_custo_val},
+        {"Descrição": "Encarregado de equipe", "Valor Unitário (R$)": encarregados_val, "Qtd / Entrevistas": entrevistas_totais_val, "Valor Total (R$)": encarregados_val * entrevistas_totais_val},
+        {"Descrição": "Coordenador de campo", "Valor Unitário (R$)": coordenadores_val, "Qtd / Entrevistas": entrevistas_totais_val, "Valor Total (R$)": coordenadores_val * entrevistas_totais_val},
+        {"Descrição": "Almoço", "Valor Unitário (R$)": almoco_unit_val, "Qtd / Entrevistas": almoco_dias_val, "Valor Total (R$)": almoco_unit_val * almoco_dias_val},
+        {"Descrição": "Locação de veículo/dia", "Valor Unitário (R$)": locacao_unit_val, "Qtd / Entrevistas": locacao_dias_val, "Valor Total (R$)": locacao_unit_val * locacao_dias_val},
+        {"Descrição": "Combustível", "Valor Unitário (R$)": None, "Qtd / Entrevistas": None, "Valor Total (R$)": custo_combustivel},
+        {"Descrição": "Hospedagem", "Valor Unitário (R$)": None, "Qtd / Entrevistas": None, "Valor Total (R$)": hospedagem_val},
+        {"Descrição": "Impressão e encadernação", "Valor Unitário (R$)": None, "Qtd / Entrevistas": None, "Valor Total (R$)": impressao_val},
+        {"Descrição": "Internet/créditos", "Valor Unitário (R$)": internet_unit_val, "Qtd / Entrevistas": internet_dias_val, "Valor Total (R$)": internet_unit_val * internet_dias_val}
     ]
     df = pd.DataFrame(itens)
     total = float(df["Valor Total (R$)"].sum())
@@ -430,3 +380,78 @@ elif pagina == "5. Histórico e Impressão":
             
         with col_del:
             if st.button("🗑️ Excluir esta proposta"):
+                st.session_state.historico_propostas = [item for item in st.session_state.historico_propostas if item["titulo"] != proposta_sel]
+                st.rerun()
+
+else:
+    st.header("🎯 Calculadora Geral de Propostas")
+    col1, col2 = st.columns(2)
+    with col1:
+        st.subheader("Dados de Entrada")
+        custo_exec = st.number_input("Custos da execução (R$)", value=float(total_execucao_atual))
+        st.number_input("Alíquota efetiva estimada de tributos (%)", key="aliquota_imposto", step=0.5)
+        st.number_input("Margem mínima de lucro desejada (%)", key="margem_minima", step=5.0)
+        st.number_input("Retenção / Percentual sobre líquido parcial (%)", key="aliquota_bruna", step=0.5)
+
+    aliquota_imposto = float(st.session_state.aliquota_imposto)
+    margem_minima = float(st.session_state.margem_minima)
+    aliquota_bruna = float(st.session_state.aliquota_bruna)
+
+    custos_mais_impostos = custo_exec * (1.0 + aliquota_imposto / 100.0)
+    proposta_sugerida = custos_mais_impostos * 1.65
+    limite_minimo = custos_mais_impostos * (1.0 + margem_minima / 100.0)
+    margem_lucro = limite_minimo - custos_mais_impostos
+    liquido_parcial = margem_lucro
+    valor_bruna = liquido_parcial * (aliquota_bruna / 100.0)
+    lucro_final = liquido_parcial - valor_bruna
+
+    with col2:
+        st.subheader("Sugestão da Proposta")
+        st.write("**Custo da execução:**", formata_reais(custo_exec))
+        st.write("**Execução + impostos:**", formata_reais(custos_mais_impostos))
+        st.markdown("### **Valor da Proposta:** " + formata_reais(proposta_sugerida))
+
+    st.markdown("---")
+    st.subheader("Indicadores para Preencher a Proposta")
+    i1, i2, i3, i4 = st.columns(4)
+    with i1:
+        st.caption("Custo (c/ impostos)")
+        st.subheader(formata_reais(custos_mais_impostos))
+    with i2:
+        st.caption("Limite mínimo")
+        st.subheader(formata_reais(limite_minimo))
+    with i3:
+        st.caption("Margem de lucro")
+        st.subheader(formata_reais(margem_lucro))
+    with i4:
+        st.caption("Lucro final")
+        st.subheader(formata_reais(lucro_final))
+
+    df_res = pd.DataFrame([
+        {"Indicador": "LÍQUIDO PARCIAL", "Valor (R$)": formata_reais(liquido_parcial)},
+        {"Indicador": "VALOR BRUNA", "Valor (R$)": formata_reais(valor_bruna)},
+        {"Indicador": "LUCRO", "Valor (R$)": formata_reais(lucro_final)},
+    ])
+    st.table(df_res)
+    
+    st.markdown("---")
+    st.subheader("💾 Salvar esta Proposta no Histórico")
+    col_nome, col_btn = st.columns([3, 1])
+    with col_nome:
+        nome_proposta = st.text_input("Identificação da Proposta:", value="Proposta Licitação #1")
+    with col_btn:
+        st.write(" ")
+        st.write(" ")
+        if st.button("💾 Salvar Proposta"):
+            nova_proposta = {
+                "titulo": nome_proposta,
+                "custo_exec": custo_exec,
+                "custos_mais_impostos": custos_mais_impostos,
+                "proposta_sugerida": proposta_sugerida,
+                "limite_minimo": limite_minimo,
+                "liquido_parcial": liquido_parcial,
+                "valor_bruna": valor_bruna,
+                "lucro_final": lucro_final
+            }
+            st.session_state.historico_propostas.append(nova_proposta)
+            st.success("Proposta '" + nome_proposta + "' salva com sucesso no Histórico!")
