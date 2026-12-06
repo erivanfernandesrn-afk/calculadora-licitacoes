@@ -15,7 +15,8 @@ pagina = st.sidebar.radio("Selecione o Módulo:", [
     "1. Calculadora Geral de Propostas",
     "2. Custos Previstos",
     "3. Cálculo do Combustível",
-    "4. Carga Horária e Dias"
+    "4. Carga Horária e Dias",
+    "5. 📁 Pesquisas Guardadas"
 ])
 
 # Função auxiliar para formatar em Reais (R$) no padrão brasileiro
@@ -24,7 +25,7 @@ def formata_reais(valor):
         return "-"
     return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
-# Estados iniciais baseados na planilha original
+# Inicialização de estados
 defaults = {
     "entrevistadores": 5.0,
     "entrevistas_totais": 5390,
@@ -55,6 +56,9 @@ defaults = {
 for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
+
+if "historico_pesquisas" not in st.session_state:
+    st.session_state.historico_pesquisas = []
 
 
 def calc_combustivel():
@@ -156,7 +160,6 @@ elif pagina == "2. Custos Previstos":
     _, _, _, custo_comb_novo, _ = calc_combustivel()
     df_c, total_c = calc_custos_previstos(custo_comb_novo)
     
-    # Formata valores da tabela de custos
     df_c_exibicao = df_c.copy()
     df_c_exibicao["Valor Unitário (R$)"] = df_c_exibicao["Valor Unitário (R$)"].apply(lambda x: formata_reais(x) if pd.notnull(x) else "-")
     df_c_exibicao["Valor Total (R$)"] = df_c_exibicao["Valor Total (R$)"].apply(formata_reais)
@@ -164,6 +167,25 @@ elif pagina == "2. Custos Previstos":
     st.markdown("---")
     st.table(df_c_exibicao)
     st.success(f"### TOTAL DE CUSTOS PREVISTOS: {formata_reais(total_c)}")
+
+elif pagina == "5. 📁 Pesquisas Guardadas":
+    st.header("📁 Pesquisas & Propostas Guardadas")
+    if not st.session_state.historico_pesquisas:
+        st.info("Nenhuma pesquisa guardada ainda. Faça uma simulação no módulo 1 e clique em 'Guardar Pesquisa'.")
+    else:
+        df_hist = pd.DataFrame(st.session_state.historico_pesquisas)
+        st.dataframe(df_hist, use_container_width=True)
+        
+        csv = df_hist.to_csv(index=False).encode('utf-8-sig')
+        st.download_button(
+            label="📥 Descarregar Histórico em Excel (CSV)",
+            data=csv,
+            file_name="historico_pesquisas_licitacao.csv",
+            mime="text/csv",
+        )
+        if st.button("🗑️ Limpar Histórico"):
+            st.session_state.historico_pesquisas = []
+            st.rerun()
 
 else:
     st.header("🎯 Calculadora Geral de Propostas")
@@ -205,10 +227,29 @@ else:
         st.caption("Lucro final")
         st.subheader(formata_reais(lucro_final))
 
-    # Tabela final formatada com R$ e 2 casas decimais no padrão brasileiro
     df_res = pd.DataFrame([
         {"Indicador": "LÍQUIDO PARCIAL", "Valor (R$)": formata_reais(liquido_parcial)},
         {"Indicador": "VALOR BRUNA", "Valor (R$)": formata_reais(valor_bruna)},
         {"Indicador": "LUCRO", "Valor (R$)": formata_reais(lucro_final)},
     ])
     st.table(df_res)
+
+    st.markdown("---")
+    st.subheader("💾 Guardar esta Pesquisa")
+    c_nome, c_bot = st.columns([3, 1])
+    with c_nome:
+        nome_pesquisa = st.text_input("Nome / Identificador da Licitação ou Pesquisa:", value=f"Pesquisa {len(st.session_state.historico_pesquisas) + 1}")
+    with c_bot:
+        st.write("")
+        st.write("")
+        if st.button("Guardar no Histórico"):
+            st.session_state.historico_pesquisas.append({
+                "Identificador": nome_pesquisa,
+                "Entrevistas Totais": st.session_state.entrevistas_totais,
+                "Custo Execução": formata_reais(custo_exec),
+                "Custo c/ Impostos": formata_reais(custos_mais_impostos),
+                "Valor Proposta": formata_reais(proposta_sugerida),
+                "Limite Mínimo": formata_reais(limite_minimo),
+                "Lucro Final": formata_reais(lucro_final)
+            })
+            st.success(f"Pesquisa '{nome_pesquisa}' guardada no módulo 5!")
