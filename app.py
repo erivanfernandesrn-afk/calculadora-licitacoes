@@ -18,6 +18,12 @@ pagina = st.sidebar.radio("Selecione o Módulo:", [
     "4. Carga Horária e Dias"
 ])
 
+# Função auxiliar para formatar em Reais (R$) no padrão brasileiro
+def formata_reais(valor):
+    if valor is None:
+        return "-"
+    return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
 # Estados iniciais baseados na planilha original
 defaults = {
     "entrevistadores": 5.0,
@@ -94,11 +100,11 @@ if pagina == "3. Cálculo do Combustível":
     litros, sem_reserva, reserva, total, custo_km = calc_combustivel()
     st.markdown("---")
     c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Litros necessários", f"{litros:,.2f} L")
-    c2.metric("Custo sem reserva", f"R$ {sem_reserva:,.2f}")
-    c3.metric("Valor da reserva", f"R$ {reserva:,.2f}")
-    c4.metric("Custo total estimado", f"R$ {total:,.2f}")
-    c5.metric("Custo médio por km", f"R$ {custo_km:,.3f}")
+    c1.metric("Litros necessários", f"{litros:,.2f} L".replace(".", ","))
+    c2.metric("Custo sem reserva", formata_reais(sem_reserva))
+    c3.metric("Valor da reserva", formata_reais(reserva))
+    c4.metric("Custo total estimado", formata_reais(total))
+    c5.metric("Custo médio por km", formata_reais(custo_km))
 
 elif pagina == "4. Carga Horária e Dias":
     st.header("⏱️ Previsão de Carga Horária e Dias de Execução")
@@ -120,14 +126,14 @@ elif pagina == "4. Carga Horária e Dias":
 
     st.markdown("---")
     r1, r2, r3 = st.columns(3)
-    r1.metric("Tempo total da equipe", f"{tempo_total:.2f} hrs-equipe")
-    r2.metric("Horas por entrevistador", f"{horas_entrevistador:.2f} hrs")
-    r3.metric("Entrevistas por entrevistador", f"{entrev_entrevistador:.1f}")
+    r1.metric("Tempo total da equipe", f"{tempo_total:.2f} hrs-equipe".replace(".", ","))
+    r2.metric("Horas por entrevistador", f"{horas_entrevistador:.2f} hrs".replace(".", ","))
+    r3.metric("Entrevistas por entrevistador", f"{entrev_entrevistador:.1f}".replace(".", ","))
 
     r4, r5, r6 = st.columns(3)
     r4.metric("Capacidade diária da equipe", f"{capacidade_diaria:.0f} entrevistas")
-    r5.metric("Horas excedentes", f"{horas_excedentes:.2f} hrs")
-    r6.metric("Dias necessários para a meta", f"{dias_necessarios:.2f} dias")
+    r5.metric("Horas excedentes", f"{horas_excedentes:.2f} hrs".replace(".", ","))
+    r6.metric("Dias necessários para a meta", f"{dias_necessarios:.2f} dias".replace(".", ","))
 
 elif pagina == "2. Custos Previstos":
     st.header("📋 Custos Previstos")
@@ -149,9 +155,15 @@ elif pagina == "2. Custos Previstos":
 
     _, _, _, custo_comb_novo, _ = calc_combustivel()
     df_c, total_c = calc_custos_previstos(custo_comb_novo)
+    
+    # Formata valores da tabela de custos
+    df_c_exibicao = df_c.copy()
+    df_c_exibicao["Valor Unitário (R$)"] = df_c_exibicao["Valor Unitário (R$)"].apply(lambda x: formata_reais(x) if pd.notnull(x) else "-")
+    df_c_exibicao["Valor Total (R$)"] = df_c_exibicao["Valor Total (R$)"].apply(formata_reais)
+
     st.markdown("---")
-    st.table(df_c)
-    st.success(f"### TOTAL DE CUSTOS PREVISTOS: R$ {total_c:,.2f}")
+    st.table(df_c_exibicao)
+    st.success(f"### TOTAL DE CUSTOS PREVISTOS: {formata_reais(total_c)}")
 
 else:
     st.header("🎯 Calculadora Geral de Propostas")
@@ -173,21 +185,22 @@ else:
 
     with col2:
         st.subheader("Sugestão da Proposta")
-        st.metric("Custo da execução", f"R$ {custo_exec:,.2f}")
-        st.metric("Execução + impostos", f"R$ {custos_mais_impostos:,.2f}")
-        st.metric("Valor da Proposta (Custos + tributos + 65%)", f"R$ {proposta_sugerida:,.2f}")
+        st.metric("Custo da execução", formata_reais(custo_exec))
+        st.metric("Execução + impostos", formata_reais(custos_mais_impostos))
+        st.metric("Valor da Proposta (Custos + tributos + 65%)", formata_reais(proposta_sugerida))
 
     st.markdown("---")
     st.subheader("Indicadores para Preencher a Proposta")
     i1, i2, i3, i4 = st.columns(4)
-    i1.metric("Custo (c/ impostos)", f"R$ {custos_mais_impostos:,.2f}")
-    i2.metric("Limite mínimo", f"R$ {limite_minimo:,.2f}")
-    i3.metric("Margem de lucro", f"R$ {margem_lucro:,.2f}")
-    i4.metric("Lucro final", f"R$ {lucro_final:,.2f}")
+    i1.metric("Custo (c/ impostos)", formata_reais(custos_mais_impostos))
+    i2.metric("Limite mínimo", formata_reais(limite_minimo))
+    i3.metric("Margem de lucro", formata_reais(margem_lucro))
+    i4.metric("Lucro final", formata_reais(lucro_final))
 
+    # Tabela final formatada com R$ e 2 casas decimais no padrão brasileiro
     df_res = pd.DataFrame([
-        {"Indicador": "LÍQUIDO PARCIAL", "Valor (R$)": liquido_parcial},
-        {"Indicador": "VALOR BRUNA", "Valor (R$)": valor_bruna},
-        {"Indicador": "LUCRO", "Valor (R$)": lucro_final},
+        {"Indicador": "LÍQUIDO PARCIAL", "Valor (R$)": formata_reais(liquido_parcial)},
+        {"Indicador": "VALOR BRUNA", "Valor (R$)": formata_reais(valor_bruna)},
+        {"Indicador": "LUCRO", "Valor (R$)": formata_reais(lucro_final)},
     ])
     st.table(df_res)
