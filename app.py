@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="Calculadora de Propostas — Licitações",
@@ -99,4 +100,14 @@ if pagina == "3. Cálculo do Combustível":
         st.session_state.km_total = st.number_input("Quilometragem total prevista (km)", value=float(st.session_state.km_total), step=100.0)
         st.session_state.consumo_medio = st.number_input("Consumo médio do veículo (km/litro)", value=float(st.session_state.consumo_medio), step=0.5)
     with col2:
-        st.session_state.preco_gasolina = st.number_input("Preço da gasolina (R$/litro)", value=float(st.session_state.preco_gasolina), step=0.
+        st.session_state.preco_gasolina = st.number_input("Preço da gasolina (R$/litro)", value=float(st.session_state.preco_gasolina), step=0.10)
+        st.session_state.reserva_pct = st.number_input("Reserva de segurança (%)", value=float(st.session_state.reserva_pct), step=1.0)
+
+    litros, sem_reserva, reserva, total, custo_km = calc_combustivel()
+    st.markdown("---")
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("Litros necessários", f"{litros:,.2f} L".replace(".", ","))
+    c2.metric("Custo sem reserva", formata_reais(sem_reserva))
+    c3.metric("Valor da reserva", formata_reais(reserva))
+    c4.metric("Custo total estimado", formata_reais(total))
+    c5.metric("Custo médio por km", formata
