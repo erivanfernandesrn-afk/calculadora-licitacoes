@@ -10,7 +10,7 @@ st.set_page_config(
 )
 
 # 2. Estilização CSS personalizada (Azul, Laranja e Branco com alto contraste)
-st.markdown("""
+CSS_STYLE = """
     <style>
     /* Fundo da aplicação e da barra lateral */
     .stApp {
@@ -48,7 +48,7 @@ st.markdown("""
         font-weight: 700 !important;
     }
 
-    /* RÓTULOS E ETIQUETAS (VISIBILIDADE DOS TEXTOS DOS INPUTS) */
+    /* RÓTULOS E ETIQUETAS DOS INPUTS */
     label, [data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] p, label p, span {
         color: #0F172A !important;
         font-weight: 600 !important;
@@ -101,3 +101,123 @@ st.markdown("""
         border-left: 5px solid #F97316;
         padding: 12px;
         border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-testid="stMetricLabel"] {
+        color: #475569 !important;
+        font-size: 0.9rem !important;
+    }
+    [data-testid="stMetricValue"] {
+        color: #0F172A !important;
+        font-weight: 700 !important;
+    }
+
+    /* Tabelas */
+    .stTable table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+    .stTable th {
+        background-color: #1E40AF !important;
+        color: #FFFFFF !important;
+        text-align: left;
+    }
+    .stTable td {
+        background-color: #FFFFFF;
+        color: #1E293B;
+    }
+
+    /* Estilo de Impressão */
+    @media print {
+        [data-testid="stSidebar"], header, footer, .stButton, .stDownloadButton {
+            display: none !important;
+        }
+        .main .block-container {
+            padding: 1rem !important;
+            margin: 0 !important;
+        }
+    }
+    </style>
+"""
+
+st.markdown(CSS_STYLE, unsafe_allow_html=True)
+
+st.title("📊 Calculadora de Propostas para Licitações")
+st.markdown("Sistema completo de gestão de custos, logística, equipe e geração de propostas.")
+
+# Inicializar o histórico na sessão se não existir
+if "historico_propostas" not in st.session_state:
+    st.session_state.historico_propostas = []
+
+# Estados iniciais padrão
+defaults = {
+    "entrevistadores": 5.0,
+    "entrevistas_totais": 5390,
+    "supervisor_custo": 1044.37,
+    "encarregados": 1.0,
+    "coordenadores": 1.0,
+    "almoco_unit": 30.0,
+    "almoco_dias": 35,
+    "locacao_unit": 120.0,
+    "locacao_dias": 35,
+    "hospedagem": 0.0,
+    "impressao": 2000.0,
+    "internet_unit": 30.0,
+    "internet_dias": 8,
+    "km_total": 5500.0,
+    "consumo_medio": 10.0,
+    "preco_gasolina": 7.50,
+    "reserva_pct": 10.0,
+    "qtd_entrevistadores_dia": 8,
+    "entrevistas_dia": 160,
+    "tempo_minutos": 15,
+    "horas_util_dia": 5.0,
+    "aliquota_imposto": 8.0,
+    "margem_minima": 45.0,
+    "aliquota_bruna": 7.0,
+}
+
+for k, v in defaults.items():
+    if k not in st.session_state:
+        st.session_state[k] = v
+
+st.sidebar.title("Navegação")
+pagina = st.sidebar.radio("Selecione o Módulo:", [
+    "1. Calculadora Geral de Propostas",
+    "2. Custos Previstos",
+    "3. Cálculo do Combustível",
+    "4. Carga Horária e Dias",
+    "5. Histórico e Impressão"
+])
+
+# Função auxiliar para formatar em Reais (R$)
+def formata_reais(valor):
+    if valor is None:
+        return "-"
+    return "R$ {:,.2f}".format(valor).replace(",", "X").replace(".", ",").replace("X", ".")
+
+def calc_combustivel():
+    km = float(st.session_state.km_total)
+    consumo = float(st.session_state.consumo_medio)
+    preco = float(st.session_state.preco_gasolina)
+    reserva_pct = float(st.session_state.reserva_pct)
+
+    litros = km / consumo if consumo > 0 else 0.0
+    sem_reserva = litros * preco
+    reserva = sem_reserva * (reserva_pct / 100.0)
+    total = sem_reserva + reserva
+    custo_km = total / km if km > 0 else 0.0
+    return litros, sem_reserva, reserva, total, custo_km
+
+def calc_custos_previstos(custo_combustivel):
+    itens = [
+        {"Descrição": "Entrevistadores", "Valor Unitário (R$)": float(st.session_state.entrevistadores), "Qtd / Entrevistas": int(st.session_state.entrevistas_totais), "Valor Total (R$)": float(st.session_state.entrevistadores) * int(st.session_state.entrevistas_totais)},
+        {"Descrição": "Supervisor de campo", "Valor Unitário (R$)": None, "Qtd / Entrevistas": None, "Valor Total (R$)": float(st.session_state.supervisor_custo)},
+        {"Descrição": "Encarregado de equipe", "Valor Unitário (R$)": float(st.session_state.encarregados), "Qtd / Entrevistas": int(st.session_state.entrevistas_totais), "Valor Total (R$)": float(st.session_state.encarregados) * int(st.session_state.entrevistas_totais)},
+        {"Descrição": "Coordenador de campo", "Valor Unitário (R$)": float(st.session_state.coordenadores), "Qtd / Entrevistas": int(st.session_state.entrevistas_totais), "Valor Total (R$)": float(st.session_state.coordenadores) * int(st.session_state.entrevistas_totais)},
+        {"Descrição": "Almoço", "Valor Unitário (R$)": float(st.session_state.almoco_unit), "Qtd / Entrevistas": int(st.session_state.almoco_dias), "Valor Total (R$)": float(st.session_state.almoco_unit) * int(st.session_state.almoco_dias)},
+        {"Descrição": "Locação de veículo/dia", "Valor Unitário (R$)": float(st.session_state.locacao_unit), "Qtd / Entrevistas": int(st.session_state.locacao_dias), "Valor Total (R$)": float(st.session_state.locacao_unit) * int(st.session_state.locacao_dias)},
+        {"Descrição": "Combustível", "Valor Unitário (R$)": None, "Qtd / Entrevistas": None, "Valor Total (R$)": custo_combustivel},
+        {"Descrição": "Hospedagem", "Valor Unitário (R$)": None, "Qtd / Entrevistas": None, "Valor Total (R$)": float(st.session_state.hospedagem)},
+        {"Descrição": "Impressão e encadernação", "Valor Unitário (R$)": None, "Qtd / Entrevistas": None, "Valor Total (R$)": float(st.session_state.impressao)},
+        {"Descrição": "Internet/créditos", "Valor Unitário (R$)": float(st.session_state.internet_unit), "Qtd / Entrevistas": int(st.session_state.internet_dias), "Valor Total (R$)": float(st.session_state.internet_unit) * int(st.session_state
