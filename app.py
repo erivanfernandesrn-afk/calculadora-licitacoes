@@ -2,11 +2,108 @@ import streamlit as st
 import pandas as pd
 import streamlit.components.v1 as components
 
+# 1. Configuração da página
 st.set_page_config(
     page_title="Calculadora de Propostas — Licitações",
     page_icon="📊",
     layout="wide"
 )
+
+# 2. Estilização CSS personalizada (Azul, Laranja e Branco)
+st.markdown("""
+    <style>
+    /* Fundo da aplicação e da barra lateral */
+    .stApp {
+        background-color: #FFFFFF;
+        color: #1E293B;
+    }
+    [data-testid="stSidebar"] {
+        background-color: #F8FAFC;
+        border-right: 2px solid #E2E8F0;
+    }
+    
+    /* Títulos e Cabeçalhos (Azul Corporativo) */
+    h1, h2, h3, .stSidebar h1 {
+        color: #0F172A !important;
+        font-weight: 700;
+    }
+    
+    /* Destaque principal do Título */
+    .stTitle {
+        color: #1E40AF !important;
+    }
+
+    /* Botões principais (Laranja com efeito Hover) */
+    div.stButton > button {
+        background-color: #F97316 !important;
+        color: #FFFFFF !important;
+        border-radius: 8px !important;
+        border: none !important;
+        font-weight: 600 !important;
+        padding: 0.5rem 1rem !important;
+        transition: background-color 0.3s ease;
+    }
+    div.stButton > button:hover {
+        background-color: #EA580C !important;
+        color: #FFFFFF !important;
+    }
+
+    /* Botão de Download em Laranja Secundário */
+    div.stDownloadButton > button {
+        background-color: #0284C7 !important;
+        color: #FFFFFF !important;
+        border-radius: 8px !important;
+        border: none !important;
+        font-weight: 600 !important;
+    }
+    div.stDownloadButton > button:hover {
+        background-color: #0369A1 !important;
+    }
+
+    /* Cards de Métricas (Fundo azul bem claro com borda laranja) */
+    [data-testid="stMetric"] {
+        background-color: #F0F9FF;
+        border-left: 5px solid #F97316;
+        padding: 12px;
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    [data-testid="stMetricLabel"] {
+        color: #475569 !important;
+        font-size: 0.9rem !important;
+    }
+    [data-testid="stMetricValue"] {
+        color: #0F172A !important;
+        font-weight: 700 !important;
+    }
+
+    /* Tabelas */
+    .stTable table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+    .stTable th {
+        background-color: #1E40AF !important;
+        color: #FFFFFF !important;
+        text-align: left;
+    }
+    .stTable td {
+        background-color: #FFFFFF;
+        color: #1E293B;
+    }
+
+    /* Estilo de Impressão */
+    @media print {
+        [data-testid="stSidebar"], header, footer, .stButton, .stDownloadButton {
+            display: none !important;
+        }
+        .main .block-container {
+            padding: 1rem !important;
+            margin: 0 !important;
+        }
+    }
+    </style>
+""", unsafe_allow_html=True)
 
 st.title("📊 Calculadora de Propostas para Licitações")
 st.markdown("Sistema completo de gestão de custos, logística, equipe e geração de propostas.")
@@ -156,155 +253,4 @@ elif pagina == "2. Custos Previstos":
         st.session_state.locacao_dias = st.number_input("Locação de veículo — Dias", value=int(st.session_state.locacao_dias))
         st.session_state.hospedagem = st.number_input("Hospedagem (R$)", value=float(st.session_state.hospedagem))
         st.session_state.impressao = st.number_input("Impressão e encadernação (R$)", value=float(st.session_state.impressao))
-        st.session_state.internet_unit = st.number_input("Internet/créditos — Valor unitário (R$)", value=float(st.session_state.internet_unit))
-        st.session_state.internet_dias = st.number_input("Internet/créditos — Qtd", value=int(st.session_state.internet_dias))
-
-    _, _, _, custo_comb_novo, _ = calc_combustivel()
-    df_c, total_c = calc_custos_previstos(custo_comb_novo)
-    
-    df_c_exibicao = df_c.copy()
-    df_c_exibicao["Valor Unitário (R$)"] = df_c_exibicao["Valor Unitário (R$)"].apply(lambda x: formata_reais(x) if pd.notnull(x) else "-")
-    df_c_exibicao["Valor Total (R$)"] = df_c_exibicao["Valor Total (R$)"].apply(formata_reais)
-
-    st.markdown("---")
-    st.table(df_c_exibicao)
-    st.success(f"### TOTAL DE CUSTOS PREVISTOS: {formata_reais(total_c)}")
-
-elif pagina == "5. Histórico e Impressão":
-    st.header("💾 Histórico de Propostas Salvas")
-    
-    if len(st.session_state.historico_propostas) == 0:
-        st.info("Nenhuma proposta foi salva até o momento. Calcule uma proposta no módulo '1. Calculadora Geral de Propostas' e clique em 'Salvar Proposta'.")
-    else:
-        titulos = [p["titulo"] for p in st.session_state.historico_propostas]
-        proposta_sel = st.selectbox("Selecione a proposta salva para visualizar ou imprimir:", titulos)
-        
-        p = next(item for item in st.session_state.historico_propostas if item["titulo"] == proposta_sel)
-        
-        # CSS para impressão sem ocultar o conteúdo principal
-        st.markdown("""
-            <style>
-            @media print {
-                [data-testid="stSidebar"], header, footer, .stButton, .stDownloadButton {
-                    display: none !important;
-                }
-                .main .block-container {
-                    padding: 1rem !important;
-                    margin: 0 !important;
-                }
-            }
-            </style>
-        """, unsafe_allow_html=True)
-        
-        st.markdown(f"## 📄 Relatório da Proposta: {p['titulo']}")
-        
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Custo da Execução", formata_reais(p["custo_exec"]))
-        c2.metric("Custo + Impostos", formata_reais(p["custos_mais_impostos"]))
-        c3.metric("Valor da Proposta Sugerida", formata_reais(p["proposta_sugerida"]))
-        
-        st.markdown("---")
-        st.subheader("Detalhamento Financeiro")
-        
-        df_hist = pd.DataFrame([
-            {"Indicador": "Custo (c/ impostos)", "Valor (R$)": formata_reais(p["custos_mais_impostos"])},
-            {"Indicador": "Limite Mínimo", "Valor (R$)": formata_reais(p["limite_minimo"])},
-            {"Indicador": "LÍQUIDO PARCIAL", "Valor (R$)": formata_reais(p["liquido_parcial"])},
-            {"Indicador": "VALOR BRUNA (Retenção)", "Valor (R$)": formata_reais(p["valor_bruna"])},
-            {"Indicador": "LUCRO FINAL", "Valor (R$)": formata_reais(p["lucro_final"])}
-        ])
-        st.table(df_hist)
-        
-        st.markdown("---")
-        col_imp, col_csv, col_del = st.columns(3)
-        
-        with col_imp:
-            if st.button("🖨️ Imprimir Proposta (PDF)"):
-                components.html("""
-                    <script>
-                        window.parent.print();
-                    </script>
-                """, height=0, width=0)
-        
-        with col_csv:
-            csv_data = df_hist.to_csv(index=False).encode('utf-8')
-            st.download_button(
-                label="📥 Baixar em CSV/Excel",
-                data=csv_data,
-                file_name=f"{p['titulo'].lower().replace(' ', '_')}.csv",
-                mime="text/csv"
-            )
-            
-        with col_del:
-            if st.button("🗑️ Excluir esta proposta"):
-                st.session_state.historico_propostas = [item for item in st.session_state.historico_propostas if item["titulo"] != proposta_sel]
-                st.rerun()
-
-else:
-    st.header("🎯 Calculadora Geral de Propostas")
-    col1, col2 = st.columns(2)
-    with col1:
-        st.subheader("Dados de Entrada")
-        custo_exec = st.number_input("Custos da execução (R$)", value=float(total_execucao_atual))
-        st.session_state.aliquota_imposto = st.number_input("Alíquota efetiva estimada de tributos (%)", value=float(st.session_state.aliquota_imposto), step=0.5)
-        st.session_state.margem_minima = st.number_input("Margem mínima de lucro desejada (%)", value=float(st.session_state.margem_minima), step=5.0)
-        st.session_state.aliquota_bruna = st.number_input("Retenção / Percentual sobre líquido parcial (%)", value=float(st.session_state.aliquota_bruna), step=0.5)
-
-    custos_mais_impostos = custo_exec * (1.0 + st.session_state.aliquota_imposto / 100.0)
-    proposta_sugerida = custos_mais_impostos * 1.65
-    limite_minimo = custos_mais_impostos * (1.0 + st.session_state.margem_minima / 100.0)
-    margem_lucro = limite_minimo - custos_mais_impostos
-    liquido_parcial = margem_lucro
-    valor_bruna = liquido_parcial * (st.session_state.aliquota_bruna / 100.0)
-    lucro_final = liquido_parcial - valor_bruna
-
-    with col2:
-        st.subheader("Sugestão da Proposta")
-        st.write("**Custo da execução:**", formata_reais(custo_exec))
-        st.write("**Execução + impostos:**", formata_reais(custos_mais_impostos))
-        st.markdown(f"### **Valor da Proposta:** {formata_reais(proposta_sugerida)}")
-
-    st.markdown("---")
-    st.subheader("Indicadores para Preencher a Proposta")
-    i1, i2, i3, i4 = st.columns(4)
-    with i1:
-        st.caption("Custo (c/ impostos)")
-        st.subheader(formata_reais(custos_mais_impostos))
-    with i2:
-        st.caption("Limite mínimo")
-        st.subheader(formata_reais(limite_minimo))
-    with i3:
-        st.caption("Margem de lucro")
-        st.subheader(formata_reais(margem_lucro))
-    with i4:
-        st.caption("Lucro final")
-        st.subheader(formata_reais(lucro_final))
-
-    df_res = pd.DataFrame([
-        {"Indicador": "LÍQUIDO PARCIAL", "Valor (R$)": formata_reais(liquido_parcial)},
-        {"Indicador": "VALOR BRUNA", "Valor (R$)": formata_reais(valor_bruna)},
-        {"Indicador": "LUCRO", "Valor (R$)": formata_reais(lucro_final)},
-    ])
-    st.table(df_res)
-    
-    st.markdown("---")
-    st.subheader("💾 Salvar esta Proposta no Histórico")
-    col_nome, col_btn = st.columns([3, 1])
-    with col_nome:
-        nome_proposta = st.text_input("Identificação da Proposta:", value="Proposta Licitação #1")
-    with col_btn:
-        st.write(" ")
-        st.write(" ")
-        if st.button("💾 Salvar Proposta"):
-            nova_proposta = {
-                "titulo": nome_proposta,
-                "custo_exec": custo_exec,
-                "custos_mais_impostos": custos_mais_impostos,
-                "proposta_sugerida": proposta_sugerida,
-                "limite_minimo": limite_minimo,
-                "liquido_parcial": liquido_parcial,
-                "valor_bruna": valor_bruna,
-                "lucro_final": lucro_final
-            }
-            st.session_state.historico_propostas.append(nova_proposta)
-            st.success(f"Proposta '{nome_proposta}' salva com sucesso no Histórico!")
+        st.session
