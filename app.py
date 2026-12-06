@@ -181,6 +181,21 @@ elif pagina == "5. Histórico e Impressão":
         
         p = next(item for item in st.session_state.historico_propostas if item["titulo"] == proposta_sel)
         
+        # CSS para impressão sem ocultar o conteúdo principal
+        st.markdown("""
+            <style>
+            @media print {
+                [data-testid="stSidebar"], header, footer, .stButton, .stDownloadButton {
+                    display: none !important;
+                }
+                .main .block-container {
+                    padding: 1rem !important;
+                    margin: 0 !important;
+                }
+            }
+            </style>
+        """, unsafe_allow_html=True)
+        
         st.markdown(f"## 📄 Relatório da Proposta: {p['titulo']}")
         
         c1, c2, c3 = st.columns(3)
@@ -205,7 +220,11 @@ elif pagina == "5. Histórico e Impressão":
         
         with col_imp:
             if st.button("🖨️ Imprimir Proposta (PDF)"):
-                components.html("<script>window.print();</script>", height=0, width=0)
+                components.html("""
+                    <script>
+                        window.parent.print();
+                    </script>
+                """, height=0, width=0)
         
         with col_csv:
             csv_data = df_hist.to_csv(index=False).encode('utf-8')
