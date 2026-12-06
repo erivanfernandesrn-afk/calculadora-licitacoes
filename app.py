@@ -166,7 +166,6 @@ elif pagina == "2. Custos Previstos":
     st.success(f"### TOTAL DE CUSTOS PREVISTOS: {formata_reais(total_c)}")
 
 else:
-   else:
     st.header("🎯 Calculadora Geral de Propostas")
     col1, col2 = st.columns(2)
     with col1:
